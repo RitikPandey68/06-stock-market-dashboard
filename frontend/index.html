@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TradePulse — Real-Time Stock Market Dashboard</title>
+  <meta name="description" content="TradePulse brings you real-time stock price tracking, interactive candlestick charts, custom watchlist builders, and mock portfolio trading." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <div class="nav-brand">
+        <div class="brand-icon"><i class="fas fa-chart-line"></i></div>
+        <span class="brand-name">Trade<span class="brand-accent">Pulse</span></span>
+      </div>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#" class="nav-link active" onclick="showSection('home')">Home</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('market')">Live Market</a></li>
+        <li><a href="#" class="nav-link" onclick="showSection('portfolio')">My Portfolio</a></li>
+        <li><a href="#news" class="nav-link" onclick="showSection('market')">Market News</a></li>
+        <li><a href="#about" class="nav-link">About</a></li>
+        <li><a href="#contact" class="nav-link">Contact</a></li>
+      </ul>
+      <div class="nav-right">
+        <div class="market-status"><span class="pulse-dot green"></span> Market Open</div>
+        <button class="btn-primary-sm" onclick="showSection('market')"><i class="fas fa-wallet"></i> Start Trading</button>
+        <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========== HOME SECTION ========== -->
+  <section class="section" id="section-home">
+    <div class="hero-container">
+      <div class="hero-glow"></div>
+      <div class="hero-content">
+        <div class="hero-tag"><i class="fas fa-bolt"></i> Real-time WebSocket Price Feeds</div>
+        <h1 class="hero-title">Track, Analyze & Trade<br/><span class="gradient-text">Global Markets Live</span></h1>
+        <p class="hero-subtitle">
+          Experience zero-latency market updates, high-performance financial charts, and simulated trading. Test your stock market strategies with mock balances.
+        </p>
+        <div class="hero-btns">
+          <button class="btn-hero-primary" onclick="showSection('market')">Go to Live Market</button>
+          <button class="btn-hero-outline" onclick="showSection('portfolio')">View My Portfolio</button>
+        </div>
+      </div>
+
+      <!-- Live Ticker Strip -->
+      <div class="ticker-wrap glass-card">
+        <div class="ticker-scroll" id="tickerScroll">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="features-section container" id="about">
+      <h2 class="section-title text-center">Comprehensive Trading Intelligence</h2>
+      <p class="section-sub text-center">Monitor market volatility and capture anomalies with robust toolsets</p>
+      <div class="features-grid">
+        <div class="feat-card glass-card">
+          <i class="fas fa-chart-candlestick feat-icon text-green"></i>
+          <h3>High Fidelity Charts</h3>
+          <p>Interactive price tracking charts supporting multiple indicators and interval ranges.</p>
+        </div>
+        <div class="feat-card glass-card">
+          <i class="fas fa-briefcase feat-icon text-indigo"></i>
+          <h3>Portfolio Ledger</h3>
+          <p>Real-time updates of hold value, total returns, and daily profit/loss stats.</p>
+        </div>
+        <div class="feat-card glass-card">
+          <i class="fas fa-star feat-icon text-gold"></i>
+          <h3>Custom Watchlists</h3>
+          <p>Pin your favorite equities, cryptocurrencies, and indices for immediate updates.</p>
+        </div>
+        <div class="feat-card glass-card">
+          <i class="fas fa-newspaper feat-icon text-pink"></i>
+          <h3>Curated News Stream</h3>
+          <p>Algorithmic gathering of company earnings alerts and global economic developments.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== LIVE MARKET SECTION ========== -->
+  <section class="section container" id="section-market" style="display:none">
+    <div class="market-layout">
+      <!-- Sidebar Watchlist & Search -->
+      <aside class="market-sidebar glass-card">
+        <div class="sidebar-header">
+          <h3>Market Watchlist</h3>
+          <div class="search-box-sm">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Search ticker..." id="tickerSearch" oninput="filterWatchlist()" />
+          </div>
+        </div>
+        <div class="watchlist-items" id="watchlistItems">
+          <!-- Populated by JS -->
+        </div>
+      </aside>
+
+      <!-- Main Trading Station -->
+      <div class="trading-station">
+        <!-- Selected Stock Header -->
+        <div class="glass-card stock-header-card" id="stockHeaderCard">
+          <div class="sh-left">
+            <div class="sh-logo" id="activeLogo">🍎</div>
+            <div>
+              <h2 id="activeName">Apple Inc.</h2>
+              <span id="activeTicker" class="text-muted">AAPL</span>
+            </div>
+          </div>
+          <div class="sh-right">
+            <div class="sh-price" id="activePrice">$178.45</div>
+            <div class="sh-change green" id="activeChange">+1.25% (+$2.20)</div>
+          </div>
+        </div>
+
+        <!-- Main Chart Card -->
+        <div class="glass-card chart-card">
+          <div class="chart-toolbar">
+            <div class="chart-title-label">Live Candlestick Feed</div>
+            <div class="interval-selector">
+              <button class="int-btn active">1M</button>
+              <button class="int-btn">5M</button>
+              <button class="int-btn">1H</button>
+              <button class="int-btn">1D</button>
+            </div>
+          </div>
+          <div class="chart-container-wrap">
+            <canvas id="activeStockChart" height="320"></canvas>
+          </div>
+        </div>
+
+        <!-- Order Book & Quick Trade -->
+        <div class="trade-actions-row">
+          <div class="glass-card book-card">
+            <h3>Recent Transactions Log</h3>
+            <div class="recent-trades-list" id="recentTradesList">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <div class="glass-card order-card">
+            <h3>Place simulated order</h3>
+            <div class="order-form-tabs">
+              <button class="order-tab active" onclick="switchOrderType('buy')">BUY</button>
+              <button class="order-tab" onclick="switchOrderType('sell')">SELL</button>
+            </div>
+            <div class="order-inputs">
+              <div class="form-row">
+                <label>Amount (Shares)</label>
+                <input type="number" id="tradeQty" value="10" min="1" oninput="calculateTotalOrderCost()" />
+              </div>
+              <div class="cost-summary">
+                <span>Available Cash:</span>
+                <span id="availableCashLabel">$50,000.00</span>
+              </div>
+              <div class="cost-summary border-top">
+                <span>Estimated Total:</span>
+                <span id="orderTotalCostLabel">$0.00</span>
+              </div>
+              <button class="btn-order buy" id="btnPlaceOrder" onclick="executeMockTrade()">Place Buy Order</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Market News Stream -->
+    <div class="glass-card news-section" id="news" style="margin-top:2rem;padding:2rem">
+      <h3 style="margin-bottom:1.5rem"><i class="fas fa-newspaper"></i> Live Financial News Stream</h3>
+      <div class="news-grid" id="marketNewsGrid">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== PORTFOLIO SECTION ========== -->
+  <section class="section container" id="section-portfolio" style="display:none">
+    <div class="portfolio-header-row">
+      <div>
+        <span class="text-muted">Total Net Worth</span>
+        <h1 id="portfolioNetWorth">$54,230.80</h1>
+      </div>
+      <div class="portfolio-metrics-grid">
+        <div class="pm-card glass-card">
+          <span>Mock Cash Balance</span>
+          <h4 id="portfolioCash">$48,220.00</h4>
+        </div>
+        <div class="pm-card glass-card">
+          <span>Holding Value</span>
+          <h4 id="portfolioHoldValue">$6,010.80</h4>
+        </div>
+        <div class="pm-card glass-card">
+          <span>Total Return</span>
+          <h4 class="green" id="portfolioReturns">+$4,230.80 (8.4%)</h4>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Holdings Table -->
+    <div class="glass-card" style="padding:2rem;margin-top:2rem">
+      <h3 style="margin-bottom:1.5rem">My Holdings Ledger</h3>
+      <table class="holdings-table">
+        <thead>
+          <tr><th>Ticker</th><th>Company Name</th><th>Shares Owned</th><th>Avg Cost</th><th>Current Price</th><th>Total Value</th><th>Profit/Loss</th><th>Action</th></tr>
+        </thead>
+        <tbody id="holdingsTableBody">
+          <!-- Populated by JS -->
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ========== CONTACT SECTION ========== -->
+  <section class="contact-section" id="contact">
+    <div class="container">
+      <h2 class="section-title">Trader Helpdesk</h2>
+      <div class="contact-grid">
+        <div class="contact-info glass-card">
+          <div class="ci-item"><i class="fas fa-envelope text-green"></i><div><strong>support@tradepulse.io</strong><p>Queries solved in 15 mins</p></div></div>
+          <div class="ci-item"><i class="fas fa-headset text-indigo"></i><div><strong>+1 800-TRADE-LIVE</strong><p>Brokerage Operations Desk</p></div></div>
+          <div class="ci-item"><i class="fas fa-clock text-pink"></i><div><strong>Operating Hours</strong><p>24 hours (Mon-Fri) | Market Times</p></div></div>
+        </div>
+        <div class="contact-form glass-card">
+          <div class="form-group"><label>Name</label><input type="text" class="form-input" placeholder="Your name" /></div>
+          <div class="form-group"><label>Email</label><input type="email" class="form-input" placeholder="name@email.com" /></div>
+          <div class="form-group"><label>Message</label><textarea class="form-input" style="min-height:100px" placeholder="How can we help you?"></textarea></div>
+          <button class="btn-submit">Submit Message</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer">
+    <div class="footer-inner container">
+      <div class="footer-brand">
+        <div class="brand-name">Trade<span>Pulse</span></div>
+        <p>Live trading dashboard mockup with real-time calculations and zero brokerage fee simulations.</p>
+      </div>
+      <div class="footer-links-col"><h4>Markets</h4><a href="#">Equities</a><a href="#">Crypto</a><a href="#">Commodities</a></div>
+      <div class="footer-links-col"><h4>Platform</h4><a href="#">API Docs</a><a href="#">Data Feeds</a><a href="#">SLA Agreement</a></div>
+      <div class="footer-links-col"><h4>Legal</h4><a href="#">Risk Warning</a><a href="#">Privacy Policy</a><a href="#">T&C</a></div>
+    </div>
+    <div class="footer-bottom container">
+      <p>© 2024 TradePulse. Mock application. Leverages simulated financial computations. 📈</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
